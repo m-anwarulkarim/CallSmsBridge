@@ -1,0 +1,18 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Python recorder
+__pycache__/
+*.pyc
+.env
+pc-bluetooth-recorder/call_recordings/
