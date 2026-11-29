@@ -31,6 +31,7 @@ import com.bridge.callcontrol.model.ConnectionStatus
 import com.bridge.callcontrol.model.SimInfoItem
 import com.bridge.callcontrol.model.WebsiteProfile
 import com.bridge.callcontrol.ui.theme.*
+import com.bridge.callcontrol.update.AppUpdateManager
 import kotlin.math.sin
 
 @Composable
@@ -108,6 +109,81 @@ fun DashboardScreen(
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        val updateInfo by AppUpdateManager.availableUpdate.collectAsState()
+        val isDownloadingUpdate by AppUpdateManager.isDownloading.collectAsState()
+
+        if (updateInfo != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF1E3A8A), Color(0xFF1E40AF))
+                        )
+                    )
+                    .border(1.dp, Color(0xFF60A5FA).copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                    .padding(16.dp)
+            ) {
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = null,
+                                tint = Color(0xFF93C5FD),
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "🎉 নতুন আপডেট (v${updateInfo?.versionName})",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = updateInfo?.changelog ?: "নতুন ফিচার ও উন্নতি যুক্ত করা হয়েছে।",
+                        color = Color(0xFFDBEAFE),
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            updateInfo?.let { AppUpdateManager.startDownloadAndInstall(context, it) }
+                        },
+                        enabled = !isDownloadingUpdate,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isDownloadingUpdate) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("ডাউনলোড হচ্ছে...", color = Color.White, fontWeight = FontWeight.Bold)
+                        } else {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("এখনই আপডেট ডাউনলোড ও ইনস্টল করুন", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
         // 1. HERO STATUS CARD
         Box(
             modifier = Modifier

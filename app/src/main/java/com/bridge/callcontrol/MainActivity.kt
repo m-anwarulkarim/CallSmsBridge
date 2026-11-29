@@ -42,6 +42,7 @@ import com.bridge.callcontrol.service.CallBridgeService
 import com.bridge.callcontrol.ui.components.WebsiteSetupDialog
 import com.bridge.callcontrol.ui.screens.*
 import com.bridge.callcontrol.ui.theme.*
+import com.bridge.callcontrol.update.AppUpdateManager
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -176,6 +177,10 @@ fun BridgeAppRoot() {
 
     LaunchedEffect(Unit) {
         permissionLauncher.launch(requiredPermissions)
+        val currentProfile = prefs.getActiveProfile()
+        if (currentProfile != null) {
+            AppUpdateManager.checkForUpdate(context, currentProfile.websiteUrl, lifecycleScope)
+        }
         if (prefs.hasConfiguredWebsite() && !BridgeStateHolder.isServiceRunning.value) {
             val intent = Intent(context, CallBridgeService::class.java).apply {
                 action = CallBridgeService.ACTION_START
