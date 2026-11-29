@@ -367,12 +367,12 @@ class CallBridgeService : Service() {
         if (targetPhone.isNotBlank()) {
             recordAndReportCall(
                 callId = targetCallId,
-                phoneNumber = targetPhone,
+                phone = targetPhone,
                 simSlot = targetSlot,
                 status = "ENDED",
                 audioRoute = targetRoute,
                 voicePreset = targetPreset,
-                errorMessage = "অ্যাডমিন ওয়েবসাইট থেকে কল কেটে দিয়েছেন"
+                error = "অ্যাডমিন ওয়েবসাইট থেকে কল কেটে দিয়েছেন"
             )
         }
     }

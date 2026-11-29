@@ -179,7 +179,7 @@ fun BridgeAppRoot() {
         permissionLauncher.launch(requiredPermissions)
         val currentProfile = prefs.getActiveProfile()
         if (currentProfile != null) {
-            AppUpdateManager.checkForUpdate(context, currentProfile.websiteUrl, lifecycleScope)
+            AppUpdateManager.checkForUpdate(context, currentProfile.websiteUrl, scope)
         }
         if (prefs.hasConfiguredWebsite() && !BridgeStateHolder.isServiceRunning.value) {
             val intent = Intent(context, CallBridgeService::class.java).apply {

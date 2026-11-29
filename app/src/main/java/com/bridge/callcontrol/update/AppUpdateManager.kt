@@ -12,7 +12,6 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import com.bridge.callcontrol.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,19 +43,24 @@ object AppUpdateManager {
     val isDownloading = MutableStateFlow(false)
     val downloadProgress = MutableStateFlow(0) // 0 - 100
 
-    fun getCurrentVersionCode(): Int {
+    fun getCurrentVersionCode(context: Context): Int {
         return try {
-            BuildConfig.VERSION_CODE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+            }
         } catch (_: Exception) {
-            8
+            7
         }
     }
 
-    fun getCurrentVersionName(): String {
+    fun getCurrentVersionName(context: Context): String {
         return try {
-            BuildConfig.VERSION_NAME
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.4.0"
         } catch (_: Exception) {
-            "2.5.0"
+            "2.4.0"
         }
     }
 
@@ -73,7 +77,7 @@ object AppUpdateManager {
                         val json = JSONObject(body)
                         if (json.optBoolean("success", false)) {
                             val serverCode = json.optInt("versionCode", 0)
-                            val currentCode = getCurrentVersionCode()
+                            val currentCode = getCurrentVersionCode(context)
                             if (serverCode > currentCode) {
                                 val info = UpdateInfo(
                                     versionName = json.optString("versionName", "New"),
