@@ -20,6 +20,7 @@ import android.telephony.SubscriptionManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
+import android.view.KeyEvent
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.bridge.callcontrol.MainActivity
@@ -352,6 +353,14 @@ class CallBridgeService : Service() {
                 val iTelephonyClass = Class.forName(iTelephony.javaClass.name)
                 val endCallMethod = iTelephonyClass.getDeclaredMethod("endCall")
                 endCallMethod.invoke(iTelephony)
+            } catch (_: Exception) {
+            }
+
+            // Universal Headset Hook Simulation (Simulates clicking wired/BT headset button to hangup)
+            try {
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+                audioManager?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_HEADSETHOOK))
+                audioManager?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_HEADSETHOOK))
             } catch (_: Exception) {
             }
         }
