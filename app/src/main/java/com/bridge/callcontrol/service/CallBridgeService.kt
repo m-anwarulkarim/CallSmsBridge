@@ -89,6 +89,8 @@ class CallBridgeService : Service() {
             ACTION_STOP -> {
                 pollingJob?.cancel()
                 clearActiveCallState()
+                bluetoothBridge.releaseCallAudioRouting()
+                BridgeStateHolder.updateConnection(ConnectionStatus.DISCONNECTED, "Disconnected by user")
                 BridgeStateHolder.setServiceRunning(false)
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -128,11 +130,31 @@ class CallBridgeService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
+        val disconnectIntent = Intent(this, CallBridgeService::class.java).apply {
+            action = ACTION_STOP
+        }
+        val disconnectPendingIntent = PendingIntent.getService(
+            this,
+            1,
+            disconnectIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Bridge Server Active")
-            .setContentText("Website gateway & Bluetooth HFP bridge ready")
+            .setContentText("Connected to Website gateway & Bluetooth")
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentIntent(openAppIntent)
+            .addAction(
+                android.R.drawable.ic_menu_manage,
+                "Manage",
+                openAppIntent
+            )
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                "Disconnect",
+                disconnectPendingIntent
+            )
             .setOngoing(true)
             .build()
 

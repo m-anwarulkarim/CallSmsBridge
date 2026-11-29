@@ -513,10 +513,10 @@ fun DashboardScreen(
                 Surface(
                     onClick = { onToggleService(!isServiceRunning) },
                     shape = RoundedCornerShape(50),
-                    color = if (isServiceRunning) EmeraldGlow.copy(alpha = 0.18f) else CardElevated,
+                    color = if (isServiceRunning) Color(0xFF7F1D1D).copy(alpha = 0.25f) else EmeraldGlow.copy(alpha = 0.18f),
                     border = BorderStroke(
                         1.dp,
-                        if (isServiceRunning) EmeraldGlow.copy(alpha = 0.65f) else BorderGlass
+                        if (isServiceRunning) Color(0xFFEF4444).copy(alpha = 0.65f) else EmeraldGlow.copy(alpha = 0.65f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -529,8 +529,8 @@ fun DashboardScreen(
                     ) {
                         Spacer(modifier = Modifier.width(28.dp))
                         Text(
-                            text = if (isServiceRunning) "STOP BRIDGE" else "START BRIDGE",
-                            color = TextPrimary,
+                            text = if (isServiceRunning) "DISCONNECT BRIDGE" else "CONNECT BRIDGE",
+                            color = if (isServiceRunning) Color(0xFFFCA5A5) else EmeraldBright,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.9.sp
@@ -539,13 +539,13 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .size(28.dp)
                                 .clip(CircleShape)
-                                .background(if (isServiceRunning) EmeraldGlow else TextSecondary),
+                                .background(if (isServiceRunning) Color(0xFFDC2626) else EmeraldGlow),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.PowerSettingsNew,
                                 contentDescription = null,
-                                tint = BgObsidian,
+                                tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
