@@ -210,6 +210,7 @@ class CallBridgeService : Service() {
                             when (cmd.type) {
                                 "CALL" -> placeDirectCall(cmd.id, cmd.phone, cmd.simSlot, cmd.voicePreset)
                                 "SMS" -> smsHelper.sendSms(cmd.id, cmd.phone, cmd.message, cmd.simSlot)
+                                "HANGUP" -> hangUpOngoingCall(cmd.id)
                             }
                         }
                         delay(2500L)
@@ -325,6 +326,54 @@ class CallBridgeService : Service() {
                 clearActiveCallState()
                 recordAndReportCall(callId, phoneNumber, simSlot, "FAILED", resolvedRoute, voicePreset, ex.message ?: "Call dial failed")
             }
+        }
+    }
+
+    private fun hangUpOngoingCall(commandId: String) {
+        var endedViaTelecom = false
+        try {
+            val telecomManager = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED) {
+                    endedViaTelecom = telecomManager?.endCall() == true
+                }
+            }
+        } catch (e: Exception) {
+            Log.w("CallBridgeService", "telecom endCall: ${e.message}")
+        }
+
+        // Reflection fallback for legacy Android or custom OEM telephony
+        if (!endedViaTelecom) {
+            try {
+                val telephonyClass = Class.forName(telephonyManager.javaClass.name)
+                val method = telephonyClass.getDeclaredMethod("getITelephony")
+                method.isAccessible = true
+                val iTelephony = method.invoke(telephonyManager)
+                val iTelephonyClass = Class.forName(iTelephony.javaClass.name)
+                val endCallMethod = iTelephonyClass.getDeclaredMethod("endCall")
+                endCallMethod.invoke(iTelephony)
+            } catch (_: Exception) {
+            }
+        }
+
+        val targetCallId = activeCallId.ifBlank { commandId }
+        val targetPhone = activeCustomerPhone
+        val targetSlot = activeCallSimSlot
+        val targetRoute = activeCallAudioRoute
+        val targetPreset = activeCallVoicePreset
+
+        clearActiveCallState()
+
+        if (targetPhone.isNotBlank()) {
+            recordAndReportCall(
+                callId = targetCallId,
+                phoneNumber = targetPhone,
+                simSlot = targetSlot,
+                status = "ENDED",
+                audioRoute = targetRoute,
+                voicePreset = targetPreset,
+                errorMessage = "অ্যাডমিন ওয়েবসাইট থেকে কল কেটে দিয়েছেন"
+            )
         }
     }
 

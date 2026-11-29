@@ -206,7 +206,9 @@ object WebsiteBridgeClient {
                 val message = item.optString("message", "")
                 val simSlot = item.optInt("simSlot", 0)
                 val voicePreset = item.optString("voicePreset").ifBlank { null }
-                if (phone.isBlank() || (type != "CALL" && type != "SMS")) {
+                if (type == "HANGUP") {
+                    BridgeCommand(id, type, phone, message, simSlot, voicePreset)
+                } else if (phone.isBlank() || (type != "CALL" && type != "SMS")) {
                     null
                 } else {
                     BridgeCommand(id, type, phone, message, simSlot, voicePreset)
